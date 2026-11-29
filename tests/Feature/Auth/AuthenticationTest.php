@@ -30,6 +30,19 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_users_can_authenticate_with_uppercase_or_whitespace_email(): void
+    {
+        $user = User::factory()->create(['email' => 'mahasiswa@unsika.ac.id']);
+
+        $response = $this->post('/login', [
+            'email' => '  MAHASISWA@UNSIKA.AC.ID ',
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();

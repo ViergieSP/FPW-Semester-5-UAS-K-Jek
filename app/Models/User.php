@@ -52,7 +52,6 @@ class User extends Authenticatable
         $query->where('role', '!=', 'admin');
     }
 
-    // Helper Cek Role
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -87,6 +86,21 @@ class User extends Authenticatable
             '$1 $2 $3',
             $squished
         );
+    }
+
+    public static function normalizePhoneNumber(string $phoneNumber): string
+    {
+        $cleaned = (string) preg_replace('/[\s\-.()]+/', '', trim($phoneNumber));
+
+        if (str_starts_with($cleaned, '+62')) {
+            return '0'.substr($cleaned, 3);
+        }
+
+        if (str_starts_with($cleaned, '62')) {
+            return '0'.substr($cleaned, 2);
+        }
+
+        return $cleaned;
     }
 
     public function ordersAsCustomer(): HasMany
