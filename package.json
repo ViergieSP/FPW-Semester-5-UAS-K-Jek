@@ -5,7 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "vercel-build": "vite build"
+        "vercel-build": "echo Using prebuilt assets"
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.2",
