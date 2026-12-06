@@ -118,6 +118,14 @@
                                         <span class="font-medium">Catatan:</span> {{ $order->notes }}
                                     </p>
                                 @endif
+
+                                @if ($order->pickup_time)
+                                    <p class="text-sm text-gray-600">
+                                        <span class="font-medium">Waktu jemput:</span>
+                                        {{ $order->pickup_time->format('d M Y, H:i') }}
+                                    </p>
+                                @endif
+
                             </div>
 
                             <form method="POST" action="{{ route('driver.orders.take', $order) }}" class="shrink-0">

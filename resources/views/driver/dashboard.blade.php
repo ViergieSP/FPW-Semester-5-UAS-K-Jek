@@ -43,8 +43,9 @@
                         <div class="flex-1">
                             <div class="flex flex-wrap items-center gap-3">
                                 <h3 class="text-lg font-semibold text-gray-900">{{ $activeOrder->order_code }}</h3>
-                                <span class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide
-                                    {{ $activeOrder->status === 'taken' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                                <span
+                                    class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide
+                                            {{ $activeOrder->status === 'taken' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
                                     {{ $activeOrder->status === 'taken' ? 'Diambil' : 'Dalam Perjalanan' }}
                                 </span>
                             </div>
@@ -56,7 +57,8 @@
                                 </div>
                                 <div>
                                     <p class="font-medium text-gray-500">Tarif</p>
-                                    <p class="text-gray-900">Rp{{ number_format((float) $activeOrder->total_fare, 0, ',', '.') }}</p>
+                                    <p class="text-gray-900">
+                                        Rp{{ number_format((float) $activeOrder->total_fare, 0, ',', '.') }}</p>
                                 </div>
                                 <div>
                                     <p class="font-medium text-gray-500">Titik Jemput</p>
@@ -66,6 +68,12 @@
                                     <p class="font-medium text-gray-500">Tujuan</p>
                                     <p class="text-gray-900">{{ $activeOrder->destination_address }}</p>
                                 </div>
+                                @if ($activeOrder->pickup_time)
+                                    <div>
+                                        <p class="font-medium text-gray-500">Waktu Jemput</p>
+                                        <p class="text-gray-900">{{ $activeOrder->pickup_time->format('d M Y, H:i') }}</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
 

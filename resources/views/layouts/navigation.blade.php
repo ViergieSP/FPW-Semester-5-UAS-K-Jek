@@ -18,9 +18,12 @@
 
                     @if(auth()->user()->isAdmin())
                         {{-- Menu Khusus Admin --}}
-                        <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">Verifikasi & Pengguna</x-nav-link>
-                        <x-nav-link :href="route('admin.locations.index')" :active="request()->routeIs('admin.locations.*')">Master Lokasi</x-nav-link>
-                        <x-nav-link :href="route('admin.fare-settings.index')" :active="request()->routeIs('admin.fare-settings.*')">Master Tarif</x-nav-link>
+                        <x-nav-link :href="route('admin.users.index')"
+                            :active="request()->routeIs('admin.users.*')">Verifikasi & Pengguna</x-nav-link>
+                        <x-nav-link :href="route('admin.locations.index')"
+                            :active="request()->routeIs('admin.locations.*')">Master Lokasi</x-nav-link>
+                        <x-nav-link :href="route('admin.fare-settings.index')"
+                            :active="request()->routeIs('admin.fare-settings.*')">Master Tarif</x-nav-link>
                         <x-nav-link href="#">Laporan</x-nav-link>
 
                     @elseif(auth()->user()->isDriver() && auth()->user()->isVerified())
@@ -32,8 +35,14 @@
 
                     @elseif(auth()->user()->isCustomer() && auth()->user()->isVerified())
                         {{-- Menu Khusus Customer --}}
-                        <x-nav-link href="#">Pesan Tebengan</x-nav-link>
-                        <x-nav-link href="#">Riwayat Perjalanan</x-nav-link>
+                        <x-nav-link :href="route('customer.orders.create')"
+                            :active="request()->routeIs('customer.orders.create')">
+                            Pesan Tebengan
+                        </x-nav-link>
+                        <x-nav-link :href="route('customer.orders.index')"
+                            :active="request()->routeIs('customer.orders.index') || request()->routeIs('customer.orders.show')">
+                            Riwayat Perjalanan
+                        </x-nav-link>
                     @endif
                 </div>
             </div>
@@ -102,15 +111,22 @@
                 <x-responsive-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">
                     Verifikasi & Pengguna
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.locations.index')" :active="request()->routeIs('admin.locations.*')">
+                <x-responsive-nav-link :href="route('admin.locations.index')"
+                    :active="request()->routeIs('admin.locations.*')">
                     Master Lokasi
                 </x-responsive-nav-link>
-                <x-responsive-nav-link :href="route('admin.fare-settings.index')" :active="request()->routeIs('admin.fare-settings.*')">
+                <x-responsive-nav-link :href="route('admin.fare-settings.index')"
+                    :active="request()->routeIs('admin.fare-settings.*')">
                     Master Tarif
                 </x-responsive-nav-link>
             @elseif(auth()->user()->isDriver() && auth()->user()->isVerified())
-                <x-responsive-nav-link :href="route('driver.orders.index')" :active="request()->routeIs('driver.orders.*')">
-                    Board Pesanan
+                <x-responsive-nav-link :href="route('customer.orders.create')"
+                    :active="request()->routeIs('customer.orders.create')">
+                    Pesan Tebengan
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('customer.orders.index')"
+                    :active="request()->routeIs('customer.orders.index') || request()->routeIs('customer.orders.show')">
+                    Riwayat Perjalanan
                 </x-responsive-nav-link>
             @endif
         </div>

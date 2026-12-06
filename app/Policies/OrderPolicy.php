@@ -7,6 +7,26 @@ use App\Models\User;
 
 class OrderPolicy
 {
+    public function create(User $user): bool
+    {
+        return $user->isCustomer() && $user->isVerified();
+    }
+
+    public function view(User $user, Order $order): bool
+    {
+        return $user->isCustomer()
+            && $user->isVerified()
+            && $order->customer_id === $user->id;
+    }
+
+    public function cancel(User $user, Order $order): bool
+    {
+        return $user->isCustomer()
+            && $user->isVerified()
+            && $order->customer_id === $user->id
+            && $order->status === 'open';
+    }
+
     public function take(User $user, Order $order): bool
     {
         return $user->isDriver()
