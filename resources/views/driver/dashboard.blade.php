@@ -35,6 +35,21 @@
                         Rp{{ number_format((float) $earningsToday, 0, ',', '.') }}
                     </p>
                 </div>
+                <div class="rounded-lg bg-white p-6 shadow-sm">
+                    <p class="text-sm font-medium text-gray-500">Rating Rata-Rata Driver</p>
+                    <div class="mt-2 flex items-baseline gap-1">
+                        <span class="text-3xl font-bold text-amber-500">
+                            {{ number_format((float) ($averageRating ?? 0), 1) }}
+                        </span>
+                        <span class="text-xl font-bold text-amber-500">
+                            {{ str_repeat('&#9733;', (int) round((float) ($averageRating ?? 0))) }}
+                            {{ str_repeat('&#9734;', 5 - (int) round((float) ($averageRating ?? 0))) }}
+                        </span>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500">
+                        Berdasarkan {{ $totalReviews }} ulasan
+                    </p>
+                </div>
             </div>
 
             @if ($activeOrder)

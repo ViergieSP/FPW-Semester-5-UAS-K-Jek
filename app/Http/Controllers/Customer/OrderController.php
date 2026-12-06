@@ -24,14 +24,13 @@ class OrderController extends Controller
 
     public function __construct(
         private readonly OrderFareCalculator $fareCalculator,
-    ) {
-    }
+    ) {}
 
     public function index(Request $request): View
     {
         $customer = $request->user();
 
-        if (!$customer instanceof User) {
+        if (! $customer instanceof User) {
             abort(403);
         }
 
@@ -41,7 +40,7 @@ class OrderController extends Controller
         $statusFilter = $filters['status'] ?? 'all';
 
         $orders = Order::query()
-            ->with('driver:id,name,vehicle_name,license_plate')
+            ->with(['driver:id,name,vehicle_name,license_plate', 'review'])
             ->where('customer_id', $customer->id)
             ->when($statusFilter === 'active', function (Builder $query): void {
                 $query->whereIn('status', ['open', 'taken', 'on_the_way']);
@@ -82,7 +81,7 @@ class OrderController extends Controller
     {
         $customer = $request->user();
 
-        if (!$customer instanceof User) {
+        if (! $customer instanceof User) {
             abort(403);
         }
 
@@ -166,6 +165,7 @@ class OrderController extends Controller
             'driver:id,name,npm,phone_number,vehicle_name,license_plate',
             'pickupLocation:id,name,category',
             'destinationLocation:id,name,category',
+            'review',
         ]);
 
         return view('customer.orders.show', [
@@ -206,7 +206,7 @@ class OrderController extends Controller
             return true;
         });
 
-        if (!$cancelled) {
+        if (! $cancelled) {
             return to_route('customer.orders.show', $order)
                 ->with('error', 'Pesanan tidak dapat dibatalkan karena sudah diambil driver.');
         }
@@ -218,7 +218,7 @@ class OrderController extends Controller
     private function generateOrderCode(): string
     {
         do {
-            $code = 'KJ-' . now()->format('ymd') . '-' . Str::upper(Str::random(4));
+            $code = 'KJ-'.now()->format('ymd').'-'.Str::upper(Str::random(4));
         } while (Order::query()->where('order_code', $code)->exists());
 
         return $code;

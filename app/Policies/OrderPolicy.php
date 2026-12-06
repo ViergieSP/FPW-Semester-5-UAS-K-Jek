@@ -41,4 +41,13 @@ class OrderPolicy
             && $user->isVerified()
             && $order->driver_id === $user->id;
     }
+
+    public function review(User $user, Order $order): bool
+    {
+        return $user->isCustomer()
+            && $user->isVerified()
+            && $order->customer_id === $user->id
+            && $order->status === 'completed'
+            && ! $order->review;
+    }
 }

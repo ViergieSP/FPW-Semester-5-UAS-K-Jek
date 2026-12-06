@@ -24,10 +24,18 @@ class DashboardController extends Controller
             ->where('status', 'completed')
             ->whereDate('completed_at', today());
 
+        $averageRating = $driver->reviewsReceived()
+            ->avg('rating');
+
+        $totalReviews = $driver->reviewsReceived()
+            ->count();
+
         return view('driver.dashboard', [
             'activeOrder' => $activeOrder,
             'completedToday' => (clone $completedToday)->count(),
             'earningsToday' => (clone $completedToday)->sum('total_fare'),
+            'averageRating' => $averageRating,
+            'totalReviews' => $totalReviews,
         ]);
     }
 }

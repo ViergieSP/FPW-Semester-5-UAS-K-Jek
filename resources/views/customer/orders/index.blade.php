@@ -60,6 +60,7 @@
                                 <th scope="col" class="px-4 py-3">Driver</th>
                                 <th scope="col" class="px-4 py-3">Tarif</th>
                                 <th scope="col" class="px-4 py-3">Status</th>
+                                <th scope="col" class="px-4 py-3">Ulasan</th>
                                 <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                             </tr>
                         </thead>
@@ -81,6 +82,20 @@
                                     <td class="px-4 py-3">
                                         <x-status-badge :color="$badgeColor">{{ $badgeLabel }}</x-status-badge>
                                     </td>
+                                    <td class="px-4 py-3">
+                                        @if ($order->status === 'completed')
+                                            @if ($order->review)
+                                                <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-1 rounded">
+                                                    <span class="text-amber-500">&#9733;</span>
+                                                    {{ $order->review->rating }}
+                                                </span>
+                                            @else
+                                                <span class="text-xs text-gray-500">Belum direview</span>
+                                            @endif
+                                        @else
+                                            <span class="text-xs text-gray-400">-</span>
+                                        @endif
+                                    </td>
                                     <td class="px-4 py-3 text-right">
                                         <a href="{{ route('customer.orders.show', $order) }}"
                                             class="font-medium text-indigo-600 hover:text-indigo-800">
@@ -90,7 +105,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="px-4 py-12 text-center text-gray-500">
+                                    <td colspan="8" class="px-4 py-12 text-center text-gray-500">
                                         Belum ada pesanan pada filter ini.
                                     </td>
                                 </tr>
