@@ -24,7 +24,8 @@
                             :active="request()->routeIs('admin.locations.*')">Master Lokasi</x-nav-link>
                         <x-nav-link :href="route('admin.fare-settings.index')"
                             :active="request()->routeIs('admin.fare-settings.*')">Master Tarif</x-nav-link>
-                        <x-nav-link href="#">Laporan</x-nav-link>
+                        <x-nav-link :href="route('admin.laporan.index')"
+                            :active="request()->routeIs('admin.laporan.*')">Laporan</x-nav-link>
 
                     @elseif(auth()->user()->isDriver() && auth()->user()->isVerified())
                         {{-- Menu Khusus Driver --}}
