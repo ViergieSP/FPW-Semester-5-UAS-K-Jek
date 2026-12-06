@@ -29,17 +29,51 @@ class OrderFactory extends Factory
             'destination_longitude' => 107.31,
             'distance_km' => 2.5,
             'total_fare' => 13750,
+            'pickup_time' => now()->addMinutes(15),
             'status' => 'open',
         ];
     }
 
+    public function taken(?User $driver = null): static
+    {
+        return $this->state(function (array $attributes) use ($driver): array {
+            $assignedDriver = $driver ?? User::factory()->driver()->create([
+                'vehicle_name' => 'Honda Vario 125',
+                'license_plate' => 'T 1234 AB',
+            ]);
+
+            return [
+                'driver_id' => $assignedDriver->id,
+                'driver_vehicle_name' => $assignedDriver->vehicle_name ?? 'Honda Vario 125',
+                'driver_license_plate' => $assignedDriver->license_plate ?? 'T 1234 AB',
+                'status' => 'taken',
+                'taken_at' => now(),
+            ];
+        });
+    }
+
+    public function onTheWay(?User $driver = null): static
+    {
+        return $this->taken($driver)->state(fn (array $attributes): array => [
+            'status' => 'on_the_way',
+        ]);
+    }
+
     public function completed(): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'driver_id' => User::factory()->driver(),
             'status' => 'completed',
             'taken_at' => now(),
             'completed_at' => now(),
+        ]);
+    }
+
+    public function cancelled(string $reason = 'Dibatalkan oleh pemesan.'): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'status' => 'cancelled',
+            'cancellation_reason' => $reason,
         ]);
     }
 }
