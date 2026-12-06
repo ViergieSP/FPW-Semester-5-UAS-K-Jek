@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FareSettingController;
+use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LocationController;
 use App\Http\Controllers\Admin\UserActivationController;
 use App\Http\Controllers\Admin\UserController;
@@ -55,6 +56,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Data master (W4)
     Route::resource('fare-settings', FareSettingController::class)->except('show');
     Route::resource('locations', LocationController::class)->except('show');
+
+    // Laporan & Rekapitulasi Transaksi (W7)
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/export', [LaporanController::class, 'export'])->name('laporan.export');
 });
 
 // ==========================================================
