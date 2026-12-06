@@ -40,7 +40,7 @@ Pastikan perangkat Anda telah terpasang:
 ### 1. Clone Repositori
 
 ```bash
-git clone <url-repositori-anda>
+git clone <url-repositori>
 cd viergiesp-fpw-semester-5-uas-k-jek
 ```
 
