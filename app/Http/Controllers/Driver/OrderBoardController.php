@@ -177,4 +177,39 @@ class OrderBoardController extends Controller
         return to_route('driver.dashboard')
             ->with('success', 'Pesanan berhasil diselesaikan.');
     }
+
+    public function history(Request $request): View
+    {
+        $driver = $request->user();
+
+        if (! $driver instanceof User) {
+            abort(403);
+        }
+
+        $filters = $request->validate([
+            'status' => ['nullable', 'in:all,completed,cancelled'],
+        ]);
+        $statusFilter = $filters['status'] ?? 'all';
+
+        $orders = Order::query()
+            ->with('customer:id,name,phone_number')
+            ->where('driver_id', $driver->id)
+            ->whereIn('status', ['completed', 'cancelled'])
+            ->when($statusFilter === 'completed', function (Builder $query): void {
+                $query->where('status', 'completed');
+            })
+            ->when($statusFilter === 'cancelled', function (Builder $query): void {
+                $query->where('status', 'cancelled');
+            })
+            ->orderByDesc('completed_at')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('driver.orders.history', [
+            'orders' => $orders,
+            'statusFilter' => $statusFilter,
+        ]);
+    }
 }

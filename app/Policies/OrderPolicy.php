@@ -14,9 +14,17 @@ class OrderPolicy
 
     public function view(User $user, Order $order): bool
     {
-        return $user->isCustomer()
-            && $user->isVerified()
-            && $order->customer_id === $user->id;
+        if ($user->isCustomer()) {
+            return $user->isVerified()
+                && $order->customer_id === $user->id;
+        }
+
+        if ($user->isDriver()) {
+            return $user->isVerified()
+                && $order->driver_id === $user->id;
+        }
+
+        return false;
     }
 
     public function cancel(User $user, Order $order): bool

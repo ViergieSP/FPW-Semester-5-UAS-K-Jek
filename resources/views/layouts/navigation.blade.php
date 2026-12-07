@@ -32,7 +32,9 @@
                         <x-nav-link :href="route('driver.orders.index')" :active="request()->routeIs('driver.orders.*')">
                             Board Pesanan
                         </x-nav-link>
-                        <x-nav-link href="#">Riwayat Pengantaran</x-nav-link>
+                        <x-nav-link :href="route('driver.orders.history')" :active="request()->routeIs('driver.orders.history')">
+                            Riwayat Pengantaran
+                        </x-nav-link>
 
                     @elseif(auth()->user()->isCustomer() && auth()->user()->isVerified())
                         {{-- Menu Khusus Customer --}}
