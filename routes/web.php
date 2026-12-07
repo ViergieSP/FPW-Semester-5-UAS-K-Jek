@@ -72,6 +72,7 @@ Route::middleware(['auth', 'role:driver', 'verified.student'])->prefix('driver')
     Route::post('/orders/{order}/take', [OrderBoardController::class, 'take'])->name('orders.take');
     Route::patch('/orders/{order}/on-the-way', [OrderBoardController::class, 'markOnTheWay'])->name('orders.on-the-way');
     Route::patch('/orders/{order}/complete', [OrderBoardController::class, 'complete'])->name('orders.complete');
+    Route::get('/orders/history', [OrderBoardController::class, 'history'])->name('orders.history');
 });
 
 // ==========================================================
