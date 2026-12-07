@@ -8,21 +8,20 @@ use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 
-class OrdersExport implements FromQuery, ShouldAutoSize, WithEvents, WithHeadings
+class OrdersExport implements FromQuery, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
-    protected $query;
+    protected Builder $query;
 
-    public function __construct($query)
+    public function __construct(Builder $query)
     {
         $this->query = $query;
     }
 
-    /**
-     * @return Builder|Order
-     */
     public function query(): Builder
     {
         return $this->query;
@@ -48,22 +47,31 @@ class OrdersExport implements FromQuery, ShouldAutoSize, WithEvents, WithHeading
     }
 
     /**
-     * @param  mixed  $row
-     * @return array<string>
+     * @param  Order  $row
+     * @return array<int, mixed>
      */
     public function map($row): array
     {
+        $statusLabel = match ($row->status) {
+            'completed' => 'Selesai',
+            'cancelled' => 'Dibatalkan',
+            'on_the_way' => 'Dalam Perjalanan',
+            'taken' => 'Diambil Driver',
+            'open' => 'Menunggu Driver',
+            default => ucfirst(str_replace('_', ' ', $row->status)),
+        };
+
         return [
             $row->order_code,
             $row->customer?->name ?? '-',
             $row->driver?->name ?? '-',
             $row->pickup_address,
             $row->destination_address,
-            number_format((float) $row->distance_km, 2, ',', '.'),
-            number_format((float) $row->total_fare, 0, ',', '.'),
-            ucfirst(str_replace('_', ' ', $row->status)),
-            $row->created_at ? $row->created_at->format('d M Y, H:i') : '-',
-            $row->completed_at ? $row->completed_at->format('d M Y, H:i') : '-',
+            (float) $row->distance_km,
+            (float) $row->total_fare,
+            $statusLabel,
+            $row->created_at ? Date::dateTimeToExcel($row->created_at) : '-',
+            $row->completed_at ? Date::dateTimeToExcel($row->completed_at) : '-',
         ];
     }
 
@@ -75,17 +83,19 @@ class OrdersExport implements FromQuery, ShouldAutoSize, WithEvents, WithHeading
                 $highestRow = $sheet->getHighestRow();
                 $highestColumn = $sheet->getHighestColumn();
 
-                // Currency column (G) - treat as number
-                $sheet->getStyle("G2:G{$highestRow}")->getNumberFormat()
-                    ->setFormatCode('#,##0');
+                if ($highestRow >= 2) {
+                    // Currency column (G) - treat as number
+                    $sheet->getStyle("G2:G{$highestRow}")->getNumberFormat()
+                        ->setFormatCode('#,##0');
 
-                // Distance column (F) - number with 2 decimals
-                $sheet->getStyle("F2:F{$highestRow}")->getNumberFormat()
-                    ->setFormatCode('#,##0.00');
+                    // Distance column (F) - number with 2 decimals
+                    $sheet->getStyle("F2:F{$highestRow}")->getNumberFormat()
+                        ->setFormatCode('#,##0.00');
 
-                // Date columns (I and J)
-                $sheet->getStyle("I2:J{$highestRow}")->getNumberFormat()
-                    ->setFormatCode('dd mmm yyyy, hh:mm');
+                    // Date columns (I and J)
+                    $sheet->getStyle("I2:J{$highestRow}")->getNumberFormat()
+                        ->setFormatCode('dd mmm yyyy, hh:mm');
+                }
 
                 // Header styling
                 $headerRange = "A1:{$highestColumn}1";
