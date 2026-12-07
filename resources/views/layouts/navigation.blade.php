@@ -29,10 +29,12 @@
 
                     @elseif(auth()->user()->isDriver() && auth()->user()->isVerified())
                         {{-- Menu Khusus Driver --}}
-                        <x-nav-link :href="route('driver.orders.index')" :active="request()->routeIs('driver.orders.*')">
+                        <x-nav-link :href="route('driver.orders.index')"
+                            :active="request()->routeIs('driver.orders.index')">
                             Board Pesanan
                         </x-nav-link>
-                        <x-nav-link :href="route('driver.orders.history')" :active="request()->routeIs('driver.orders.history')">
+                        <x-nav-link :href="route('driver.orders.history')"
+                            :active="request()->routeIs('driver.orders.history')">
                             Riwayat Pengantaran
                         </x-nav-link>
 
