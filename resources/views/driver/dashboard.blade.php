@@ -38,12 +38,11 @@
                 <div class="rounded-lg bg-white p-6 shadow-sm">
                     <p class="text-sm font-medium text-gray-500">Rating Rata-Rata Driver</p>
                     <div class="mt-2 flex items-baseline gap-1">
-                        <span class="text-3xl font-bold text-amber-500">
-                            {{ number_format((float) ($averageRating ?? 0), 1) }}
-                        </span>
+                        @php
+                            $roundedRating = (int) round((float) ($averageRating ?? 0));
+                        @endphp
                         <span class="text-xl font-bold text-amber-500">
-                            {{ str_repeat('&#9733;', (int) round((float) ($averageRating ?? 0))) }}
-                            {{ str_repeat('&#9734;', 5 - (int) round((float) ($averageRating ?? 0))) }}
+                            {{ str_repeat('★', $roundedRating) . str_repeat('☆', 5 - $roundedRating) }}
                         </span>
                     </div>
                     <p class="mt-1 text-xs text-gray-500">
@@ -60,7 +59,7 @@
                                 <h3 class="text-lg font-semibold text-gray-900">{{ $activeOrder->order_code }}</h3>
                                 <span
                                     class="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide
-                                            {{ $activeOrder->status === 'taken' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
+                                                {{ $activeOrder->status === 'taken' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">
                                     {{ $activeOrder->status === 'taken' ? 'Diambil' : 'Dalam Perjalanan' }}
                                 </span>
                             </div>

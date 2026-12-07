@@ -224,20 +224,19 @@
                 <!-- Rating & Ulasan Driver -->
                 @if ($order->status === 'completed')
                     <section aria-label="Rating dan ulasan driver"
-                        class="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200">
+                        class="flex flex-col gap-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-200 lg:col-span-3">
                         <h3 class="text-base font-semibold text-gray-900">Rating &amp; Ulasan Driver</h3>
 
                         @if ($order->review)
-                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                                <div class="flex flex-col items-center gap-2">
-                                    <span class="text-4xl font-bold text-amber-500">
-                                        {{ str_repeat('&#9733;', $order->review->rating) }}
-                                        {{ str_repeat('&#9734;', 5 - $order->review->rating) }}
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
+                                <div class="flex shrink-0 flex-col gap-1">
+                                    <span class="whitespace-nowrap text-2xl font-bold tracking-wide text-amber-500">
+                                        {{ str_repeat('★', $order->review->rating) . str_repeat('☆', 5 - $order->review->rating) }}
                                     </span>
                                     <p class="text-sm text-gray-500">{{ $order->review->rating }} dari 5 bintang</p>
                                 </div>
-                                <div>
-                                    <p class="mt-1 text-sm text-gray-700">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm text-gray-700">
                                         {{ $order->review->comment ?? 'Tidak ada komentar.' }}
                                     </p>
                                     <p class="mt-1 text-xs text-gray-500">
@@ -246,10 +245,12 @@
                                 </div>
                             </div>
                         @else
-                            <a href="{{ route('customer.orders.review.create', $order) }}"
-                                class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
-                                Beri Rating &amp; Ulasan Driver
-                            </a>
+                            <div>
+                                <a href="{{ route('customer.orders.review.create', $order) }}"
+                                    class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+                                    Beri Rating &amp; Ulasan Driver
+                                </a>
+                            </div>
                         @endif
                     </section>
                 @endif
