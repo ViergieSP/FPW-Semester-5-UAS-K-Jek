@@ -34,6 +34,7 @@
                         <input id="start_date" name="start_date" type="date"
                             value="{{ old('start_date', $startDate?->format('Y-m-d')) }}"
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <x-input-error :messages="$errors->get('start_date')" />
                     </div>
 
                     <div class="sm:col-span-2 lg:col-span-3">
@@ -43,6 +44,7 @@
                         <input id="end_date" name="end_date" type="date"
                             value="{{ old('end_date', $endDate?->format('Y-m-d')) }}"
                             class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <x-input-error :messages="$errors->get('end_date')" />
                     </div>
 
                     <div class="flex items-end gap-3 sm:col-span-1 lg:col-span-1">

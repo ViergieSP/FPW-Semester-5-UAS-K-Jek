@@ -124,6 +124,10 @@
                     :active="request()->routeIs('admin.fare-settings.*')">
                     Master Tarif
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('admin.laporan.index')"
+                    :active="request()->routeIs('admin.laporan.*')">
+                    Laporan
+                </x-responsive-nav-link>
             @elseif(auth()->user()->isDriver() && auth()->user()->isVerified())
                 <x-responsive-nav-link :href="route('customer.orders.create')"
                     :active="request()->routeIs('customer.orders.create')">
