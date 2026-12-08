@@ -1,4 +1,4 @@
-# K-JEK — Komunitas Ojek Mahasiswa UNSIKA
+# K-JEK - Komunitas Ojek Mahasiswa UNSIKA
 
 Platform pemesanan ojek kampus berbasis web untuk civitas akademika **Universitas Singaperbangsa Karawang (UNSIKA)**. Aplikasi ini menggantikan pemesanan manual di grup WhatsApp dengan papan pesanan (_order board_) terpusat, perhitungan jarak dan tarif otomatis berbasis peta, verifikasi mahasiswa oleh admin, serta sistem rating driver.
 
