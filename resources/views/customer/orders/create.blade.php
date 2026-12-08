@@ -189,6 +189,11 @@
                             }
 
                             const data = await response.json();
+
+                            if (this.routeAbortController !== routeController) {
+                                return;
+                            }
+
                             const route = data?.routes?.[0];
 
                             if (route && typeof route.distance === 'number' && route.distance > 0) {
