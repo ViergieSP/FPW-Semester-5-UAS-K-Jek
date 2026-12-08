@@ -21,8 +21,9 @@
 
         <div>
             <x-input-label for="fare_per_km" value="Tarif per km (Rp)" />
-            <x-text-input id="fare_per_km" name="fare_per_km" type="number" step="0.01" min="0" class="mt-1 block w-full" required
+            <x-text-input id="fare_per_km" name="fare_per_km" type="number" step="0.01" min="3000" max="4000" class="mt-1 block w-full" required
                 :value="old('fare_per_km', $fareSetting->fare_per_km)" />
+            <p class="mt-1 text-xs text-gray-500">Tarif standar harus berada pada rentang Rp3.000–Rp4.000 per km.</p>
             <x-input-error :messages="$errors->get('fare_per_km')" class="mt-2" />
         </div>
 

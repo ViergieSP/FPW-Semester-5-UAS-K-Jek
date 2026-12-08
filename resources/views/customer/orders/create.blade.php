@@ -99,6 +99,12 @@
                             this.pickupLat = String(loc.latitude);
                             this.pickupLng = String(loc.longitude);
                             this.setMarker('pickup', loc.latitude, loc.longitude, loc.name, true);
+                        } else {
+                            this.pickupAddress = '';
+                            this.pickupLat = '';
+                            this.pickupLng = '';
+                            this.removeMarker('pickup');
+                            this.distanceKm = '';
                         }
                         this.syncCoordinateDistance();
                     },
@@ -109,8 +115,25 @@
                             this.destinationLat = String(loc.latitude);
                             this.destinationLng = String(loc.longitude);
                             this.setMarker('destination', loc.latitude, loc.longitude, loc.name, true);
+                        } else {
+                            this.destinationAddress = '';
+                            this.destinationLat = '';
+                            this.destinationLng = '';
+                            this.removeMarker('destination');
+                            this.distanceKm = '';
                         }
                         this.syncCoordinateDistance();
+                    },
+                    removeMarker(type) {
+                        const marker = type === 'pickup' ? this.pickupMarker : this.destinationMarker;
+                        if (marker) {
+                            marker.remove();
+                        }
+                        if (type === 'pickup') {
+                            this.pickupMarker = null;
+                        } else {
+                            this.destinationMarker = null;
+                        }
                     },
                     calculateHaversineKm(lat1, lon1, lat2, lon2) {
                         const toRad = (deg) => (deg * Math.PI) / 180;
@@ -124,6 +147,16 @@
                     },
                     async syncCoordinateDistance() {
                         if (! this.hasCoordinatePair) {
+                            if (this.routeAbortController) {
+                                this.routeAbortController.abort();
+                                this.routeAbortController = null;
+                            }
+                            this.isCalculatingRoute = false;
+                            this.routeSource = '';
+                            if (this.routeLine) {
+                                this.routeLine.remove();
+                                this.routeLine = null;
+                            }
                             return;
                         }
 
@@ -139,18 +172,28 @@
                         if (this.routeAbortController) {
                             this.routeAbortController.abort();
                         }
-                        this.routeAbortController = new AbortController();
+                        const routeController = new AbortController();
+                        this.routeAbortController = routeController;
                         this.isCalculatingRoute = true;
 
                         try {
                             const url = `${this.osrmBaseUrl}/route/v1/driving/${pLng},${pLat};${dLng},${dLat}?overview=full&geometries=geojson`;
-                            const response = await fetch(url, { signal: this.routeAbortController.signal });
+                            const response = await fetch(url, { signal: routeController.signal });
+
+                            if (this.routeAbortController !== routeController) {
+                                return;
+                            }
 
                             if (! response.ok) {
                                 throw new Error('OSRM error');
                             }
 
                             const data = await response.json();
+
+                            if (this.routeAbortController !== routeController) {
+                                return;
+                            }
+
                             const route = data?.routes?.[0];
 
                             if (route && typeof route.distance === 'number' && route.distance > 0) {
@@ -166,11 +209,14 @@
                                 this.routeSource = 'haversine';
                             }
                         } catch (error) {
-                            if (error.name !== 'AbortError') {
+                            if (error.name !== 'AbortError' && this.routeAbortController === routeController) {
                                 this.routeSource = 'haversine';
                             }
                         } finally {
-                            this.isCalculatingRoute = false;
+                            if (this.routeAbortController === routeController) {
+                                this.isCalculatingRoute = false;
+                                this.routeAbortController = null;
+                            }
                         }
                     },
                     get effectiveDistance() {
