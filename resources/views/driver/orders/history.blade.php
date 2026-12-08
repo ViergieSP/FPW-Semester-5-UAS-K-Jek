@@ -80,8 +80,8 @@
                                         <x-status-badge :color="$badgeColor">{{ $badgeLabel }}</x-status-badge>
                                     </td>
                                     <td class="px-4 py-3 text-right">
-                                        @if ($order->driver_wa_link)
-                                            <a href="{{ $order->driver_wa_link }}" target="_blank" rel="noopener noreferrer"
+                                        @if ($order->customer_wa_link)
+                                            <a href="{{ $order->customer_wa_link }}" target="_blank" rel="noopener noreferrer"
                                                 class="inline-flex items-center gap-1.5 rounded-md bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">
                                                 Kabar via WhatsApp
                                             </a>
