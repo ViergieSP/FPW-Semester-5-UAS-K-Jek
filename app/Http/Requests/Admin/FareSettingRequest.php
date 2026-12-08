@@ -37,7 +37,7 @@ class FareSettingRequest extends FormRequest
                 Rule::unique('fare_settings', 'setting_name')->ignore($fareSetting?->getKey()),
             ],
             'base_fare' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
-            'fare_per_km' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'fare_per_km' => ['required', 'numeric', 'between:3000,4000'],
             'min_distance_km' => ['required', 'numeric', 'min:0', 'max:99.99'],
             'is_active' => ['boolean'],
         ];
@@ -64,6 +64,7 @@ class FareSettingRequest extends FormRequest
     {
         return [
             'setting_name.unique' => 'Nama tarif sudah digunakan.',
+            'fare_per_km.between' => 'Tarif per km harus antara Rp3.000 dan Rp4.000.',
         ];
     }
 }
