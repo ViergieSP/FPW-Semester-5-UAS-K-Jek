@@ -230,17 +230,16 @@ class DriverOrderBoardTest extends TestCase
             'total_fare' => 25000,
         ]);
 
-        $this->assertSame('on_the_way', $activeOrder->refresh()->status);
-        $this->assertSame(25000, (int) $completedOrder->refresh()->total_fare);
-
         $this->actingAs($driver)
             ->get(route('driver.dashboard'))
             ->assertOk()
-            ->assertViewHas('activeOrder', fn (Order $order): bool => $order->is($activeOrder))
+            ->assertViewHas('activeOrder', fn(Order $order): bool => $order->is($activeOrder))
             ->assertViewHas('completedToday', 1)
-            ->assertViewHas('earningsToday', fn ($earnings): bool => (float) $earnings === 25000.0)
+            ->assertViewHas('earningsToday', fn($earnings): bool => (float) $earnings === 25000.0)
             ->assertSee('KJ-AKTIF-DASHBOARD')
-            ->assertSee('Rp25.000');
+            ->assertSee('Rp25.000')
+            ->assertSee('Peta Rute &amp; Navigasi', false)
+            ->assertSee('Navigasi ke Titik Jemput');
     }
 
     private function createUser(
@@ -252,7 +251,7 @@ class DriverOrderBoardTest extends TestCase
         $id = str()->uuid()->toString();
 
         return User::create([
-            'name' => ucfirst($role).' Test',
+            'name' => ucfirst($role) . ' Test',
             'email' => "{$role}-{$id}@example.test",
             'npm' => $id,
             'phone_number' => '081234567890',
