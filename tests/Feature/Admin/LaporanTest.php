@@ -79,6 +79,105 @@ class LaporanTest extends TestCase
             ->assertSee('Rp40.000');
     }
 
+    public function test_laporan_statistics_accurate_on_page_2(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->customer()->approved()->create();
+        $driver = User::factory()->driver()->approved()->create();
+
+        // Buat 15 order sehingga halaman 2 memiliki 5 order
+        for ($i = 1; $i <= 15; $i++) {
+            $status = $i <= 10 ? 'completed' : 'cancelled';
+            Order::factory()->for($customer, 'customer')->create([
+                'driver_id' => $driver->id,
+                'status' => $status,
+                'total_fare' => $status === 'completed' ? 10000 : 0,
+                'distance_km' => 5.0,
+                'created_at' => '2026-11-25 10:00:00',
+            ]);
+        }
+
+        // Halaman 1: 10 order, halaman 2: 5 order
+        $responsePage1 = $this->actingAs($admin)
+            ->get(route('admin.laporan.index', ['page' => 1]));
+        $responsePage2 = $this->actingAs($admin)
+            ->get(route('admin.laporan.index', ['page' => 2]));
+
+        $responsePage1->assertOk();
+        $responsePage2->assertOk();
+
+        // Statistik harus sama di kedua halaman (15 total, 10 completed, 5 cancelled, Rp100.000)
+        $responsePage1->assertSee('15');
+        $responsePage1->assertSee('10');
+        $responsePage1->assertSee('5');
+        $responsePage1->assertSee('Rp100.000');
+
+        $responsePage2->assertSee('15');
+        $responsePage2->assertSee('10');
+        $responsePage2->assertSee('5');
+        $responsePage2->assertSee('Rp100.000');
+    }
+
+    public function test_laporan_filter_with_only_start_date(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->customer()->approved()->create();
+        $driver = User::factory()->driver()->approved()->create();
+
+        Order::factory()->for($customer, 'customer')->create([
+            'driver_id' => $driver->id,
+            'status' => 'completed',
+            'order_code' => 'KJ-ONLY-START-01',
+            'created_at' => '2026-11-25 10:00:00',
+        ]);
+        Order::factory()->for($customer, 'customer')->create([
+            'driver_id' => $driver->id,
+            'status' => 'completed',
+            'order_code' => 'KJ-ONLY-START-02',
+            'created_at' => '2026-11-27 10:00:00',
+        ]);
+
+        // Hanya isi start_date, tanpa end_date
+        $response = $this->actingAs($admin)
+            ->get(route('admin.laporan.index', [
+                'start_date' => '2026-11-26',
+            ]));
+
+        $response->assertOk()
+            ->assertSee('KJ-ONLY-START-02')
+            ->assertDontSee('KJ-ONLY-START-01');
+    }
+
+    public function test_laporan_filter_with_only_end_date(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $customer = User::factory()->customer()->approved()->create();
+        $driver = User::factory()->driver()->approved()->create();
+
+        Order::factory()->for($customer, 'customer')->create([
+            'driver_id' => $driver->id,
+            'status' => 'completed',
+            'order_code' => 'KJ-ONLY-END-01',
+            'created_at' => '2026-11-25 10:00:00',
+        ]);
+        Order::factory()->for($customer, 'customer')->create([
+            'driver_id' => $driver->id,
+            'status' => 'completed',
+            'order_code' => 'KJ-ONLY-END-02',
+            'created_at' => '2026-11-27 10:00:00',
+        ]);
+
+        // Hanya isi end_date, tanpa start_date
+        $response = $this->actingAs($admin)
+            ->get(route('admin.laporan.index', [
+                'end_date' => '2026-11-26',
+            ]));
+
+        $response->assertOk()
+            ->assertSee('KJ-ONLY-END-01')
+            ->assertDontSee('KJ-ONLY-END-02');
+    }
+
     public function test_laporan_filters_by_date_range(): void
     {
         $admin = User::factory()->admin()->create();

@@ -242,6 +242,43 @@ class OrderCreationTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_order_creation_rejects_distance_over_100km(): void
+    {
+        $this->travelTo('2026-11-24 10:00:00');
+        Http::fake([
+            'router.project-osrm.org/*' => Http::response([
+                'code' => 'Ok',
+                'routes' => [
+                    ['distance' => 150000], // 150 km > 100 km batas maksimal
+                ],
+            ]),
+        ]);
+
+        $customer = User::factory()->customer()->approved()->create();
+        FareSetting::factory()->active()->create([
+            'base_fare' => 5000,
+            'fare_per_km' => 3500,
+            'min_distance_km' => 1.0,
+        ]);
+
+        $response = $this->actingAs($customer)
+            ->from(route('customer.orders.create'))
+            ->post(route('customer.orders.store'), [
+                'pickup_address' => 'Titik Peta A',
+                'pickup_latitude' => -6.30000000,
+                'pickup_longitude' => 107.30000000,
+                'destination_address' => 'Titik Peta B',
+                'destination_latitude' => -6.31000000,
+                'destination_longitude' => 107.31000000,
+                'pickup_time' => '2026-11-24T10:15',
+            ]);
+
+        $response->assertRedirect(route('customer.orders.create'))
+            ->assertSessionHasErrors('distance_km');
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_order_creation_requires_addresses_distance_and_pickup_time(): void
     {
         $customer = User::factory()->customer()->approved()->create();

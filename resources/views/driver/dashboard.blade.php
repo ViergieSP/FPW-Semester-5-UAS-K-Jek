@@ -135,6 +135,17 @@
                             pickupLabel: @js($activeOrder->pickup_address),
                             destinationLabel: @js($activeOrder->destination_address),
                             osrmBaseUrl: @js(rtrim((string) config('services.osrm.base_url', 'https://router.project-osrm.org'), '/')),
+                            buildPopup(title, label) {
+                                const div = document.createElement('div');
+                                const strong = document.createElement('strong');
+                                strong.textContent = title;
+                                div.appendChild(strong);
+                                div.appendChild(document.createElement('br'));
+                                const span = document.createElement('span');
+                                span.textContent = label;
+                                div.appendChild(span);
+                                return div;
+                            },
                             async initRouteMap() {
                                 if (typeof window.L === 'undefined') {
                                     window.addEventListener('load', () => this.initRouteMap(), { once: true });
@@ -147,8 +158,8 @@
                                     attribution: '&copy; OpenStreetMap contributors'
                                 }).addTo(map);
 
-                                L.marker(this.pickup).addTo(map).bindPopup(`<strong>Titik Jemput:</strong><br>${this.pickupLabel}`);
-                                L.marker(this.destination).addTo(map).bindPopup(`<strong>Titik Tujuan:</strong><br>${this.destinationLabel}`);
+                                L.marker(this.pickup).addTo(map).bindPopup(this.buildPopup('Titik Jemput:', this.pickupLabel));
+                                L.marker(this.destination).addTo(map).bindPopup(this.buildPopup('Titik Tujuan:', this.destinationLabel));
 
                                 try {
                                     const url = `${this.osrmBaseUrl}/route/v1/driving/${this.pickup[1]},${this.pickup[0]};${this.destination[1]},${this.destination[0]}?overview=full&geometries=geojson`;

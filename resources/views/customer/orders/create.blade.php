@@ -528,6 +528,11 @@
                             </p>
 
                             <x-input-error :messages="$errors->get('distance_km')" class="mt-2" />
+                            <p class="mt-1 text-xs text-red-600 font-medium"
+                                x-show="effectiveDistance > 100"
+                                style="display: none;">
+                                Peringatan: Jarak peta melebihi batas maksimum 100 km. Silakan pilih titik yang lebih dekat.
+                            </p>
                         </div>
 
                         <!-- Waktu Penjemputan -->

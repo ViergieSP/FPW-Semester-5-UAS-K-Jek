@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -131,6 +132,12 @@ class OrderController extends Controller
                 $destinationLongitude,
             )['distance_km']
             : round((float) $validated['distance_km'], 2);
+
+        if ($distanceKm > 100) {
+            throw ValidationException::withMessages([
+                'distance_km' => 'Jarak tempuh maksimal 100 km. Jarak yang dipilih terlalu jauh.',
+            ]);
+        }
 
         $totalFare = $this->fareCalculator->calculateFare($distanceKm, $activeFare);
 

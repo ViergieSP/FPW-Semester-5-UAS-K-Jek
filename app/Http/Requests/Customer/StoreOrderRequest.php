@@ -48,7 +48,7 @@ class StoreOrderRequest extends FormRequest
             'pickup_time' => [
                 'required',
                 'date',
-                'after_or_equal:' . now()->subMinutes(5)->format('Y-m-d H:i:s'),
+                'after_or_equal:'.now()->subMinutes(5)->format('Y-m-d H:i:s'),
             ],
             'notes' => ['nullable', 'string', 'max:500'],
         ];
@@ -73,6 +73,16 @@ class StoreOrderRequest extends FormRequest
                     $validator->errors()->add(
                         'destination_location_id',
                         'Zona tujuan harus berbeda dengan zona jemput.'
+                    );
+                }
+            },
+            function (Validator $validator): void {
+                $distanceKm = (float) ($this->input('distance_km') ?? 0);
+
+                if ($distanceKm > 100) {
+                    $validator->errors()->add(
+                        'distance_km',
+                        'Jarak tempuh maksimal 100 km. Jarak yang dipilih terlalu jauh.'
                     );
                 }
             },
@@ -106,6 +116,7 @@ class StoreOrderRequest extends FormRequest
             'distance_km.required' => 'Jarak tempuh wajib diisi jika menggunakan alamat manual.',
             'distance_km.min' => 'Jarak tempuh minimal :min km.',
             'distance_km.max' => 'Jarak tempuh maksimal :max km.',
+            'distance_km.custom_max' => 'Jarak tempuh maksimal 100 km. Jarak yang dipilih terlalu jauh.',
             'pickup_time.required' => 'Waktu penjemputan wajib diisi.',
             'pickup_time.date' => 'Format waktu penjemputan tidak valid.',
             'pickup_time.after_or_equal' => 'Waktu penjemputan tidak boleh di masa lalu.',

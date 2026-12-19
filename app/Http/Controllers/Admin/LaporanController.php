@@ -20,25 +20,37 @@ class LaporanController extends Controller
         $startDate = $request->startDate();
         $endDate = $request->endDate();
 
-        $ordersQuery = Order::query()
-            ->with(['customer:id,name', 'driver:id,name'])
+        $baseQuery = Order::query()
             ->when($startDate, function ($query) use ($startDate): void {
                 $query->where('created_at', '>=', $startDate);
             })
             ->when($endDate, function ($query) use ($endDate): void {
                 $query->where('created_at', '<=', $endDate);
-            })
-            ->orderByDesc('created_at')
-            ->orderByDesc('id');
+            });
 
-        $orders = $ordersQuery->paginate(10)->withQueryString();
+        $stats = (clone $baseQuery)->toBase()
+            ->selectRaw(
+                'COUNT(*) AS total_orders, '.
+                'COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS completed, '.
+                'COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) AS cancelled, '.
+                'COALESCE(SUM(CASE WHEN status = ? THEN total_fare ELSE 0 END), 0) AS total_revenue',
+                ['completed', 'cancelled', 'completed']
+            )
+            ->first();
 
         $stats = [
-            'total_orders' => (clone $ordersQuery)->count(),
-            'completed' => (clone $ordersQuery)->where('status', 'completed')->count(),
-            'cancelled' => (clone $ordersQuery)->where('status', 'cancelled')->count(),
-            'total_revenue' => (clone $ordersQuery)->where('status', 'completed')->sum('total_fare'),
+            'total_orders' => (int) $stats->total_orders,
+            'completed' => (int) $stats->completed,
+            'cancelled' => (int) $stats->cancelled,
+            'total_revenue' => (float) $stats->total_revenue,
         ];
+
+        $ordersQuery = clone $baseQuery;
+        $ordersQuery->with(['customer:id,name', 'driver:id:name']);
+        $ordersQuery->orderByDesc('created_at');
+        $ordersQuery->orderByDesc('id');
+
+        $orders = $ordersQuery->paginate(10)->withQueryString();
 
         return view('admin.laporan.index', [
             'orders' => $orders,
@@ -56,7 +68,6 @@ class LaporanController extends Controller
         $endDate = $request->endDate();
 
         /** @var Builder<Order> $query */
-
         $query = Order::query()
             ->with(['customer:id,name', 'driver:id,name'])
             ->when($startDate, function ($query) use ($startDate): void {
@@ -69,10 +80,10 @@ class LaporanController extends Controller
             ->orderByDesc('id');
 
         $filename = 'rekapitulasi-transaksi-'
-            . ($startDate ? $startDate->format('Ymd') : 'awal')
-            . '-'
-            . ($endDate ? $endDate->format('Ymd') : 'akhir')
-            . '.xlsx';
+            .($startDate ? $startDate->format('Ymd') : 'awal')
+            .'-'
+            .($endDate ? $endDate->format('Ymd') : 'akhir')
+            .'.xlsx';
 
         return Excel::download(new OrdersExport($query), $filename);
     }

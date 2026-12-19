@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 class LaporanRequest extends FormRequest
 {
@@ -19,8 +20,8 @@ class LaporanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'start_date' => ['nullable', 'date', 'before_or_equal:end_date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'start_date' => ['nullable', 'date', Rule::when($this->filled('end_date'), ['before_or_equal:end_date'])],
+            'end_date' => ['nullable', 'date', Rule::when($this->filled('start_date'), ['after_or_equal:start_date'])],
         ];
     }
 
