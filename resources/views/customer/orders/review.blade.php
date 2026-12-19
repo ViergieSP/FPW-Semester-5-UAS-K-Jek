@@ -71,13 +71,13 @@
 
                     <div>
                         <x-input-label for="rating" value="Rating Driver (Bintang)" />
-                        <div class="mt-1 flex items-center gap-1" id="rating">
+                        <div class="mt-1 flex flex-row-reverse justify-end items-center gap-1" id="rating">
                             @for ($i = 5; $i >= 1; $i--)
                                 <input id="rating_{{ $i }}"
                                     name="rating"
                                     type="radio"
                                     value="{{ $i }}"
-                                    class="hidden peer"
+                                    class="sr-only peer"
                                     @checked(old('rating', $order->review?->rating) == $i)
                                     required />
                                 <label for="rating_{{ $i }}"
