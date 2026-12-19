@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -71,37 +72,43 @@ class OrderBoardController extends Controller
 
         Gate::authorize('take', $order);
 
-        $takeResult = DB::transaction(function () use ($driver, $order): string {
-            $hasActiveOrder = Order::query()
-                ->where('driver_id', $driver->id)
-                ->whereIn('status', ['taken', 'on_the_way'])
-                ->lockForUpdate()
-                ->exists();
+        try {
+            $takeResult = DB::transaction(function () use ($driver, $order): string {
+                User::query()->whereKey($driver->id)->lockForUpdate()->first();
 
-            if ($hasActiveOrder) {
-                return 'active';
-            }
+                $hasActiveOrder = Order::query()
+                    ->where('driver_id', $driver->id)
+                    ->whereIn('status', ['taken', 'on_the_way'])
+                    ->lockForUpdate()
+                    ->exists();
 
-            $availableOrder = Order::query()
-                ->whereKey($order->getKey())
-                ->where('status', 'open')
-                ->whereNull('driver_id')
-                ->lockForUpdate()
-                ->first();
+                if ($hasActiveOrder) {
+                    return 'active';
+                }
 
-            if ($availableOrder === null) {
-                return 'unavailable';
-            }
+                $availableOrder = Order::query()
+                    ->whereKey($order->getKey())
+                    ->where('status', 'open')
+                    ->whereNull('driver_id')
+                    ->lockForUpdate()
+                    ->first();
 
-            $availableOrder->driver()->associate($driver);
-            $availableOrder->driver_vehicle_name = $driver->vehicle_name;
-            $availableOrder->driver_license_plate = $driver->license_plate;
-            $availableOrder->status = 'taken';
-            $availableOrder->taken_at = now();
-            $availableOrder->save();
+                if ($availableOrder === null) {
+                    return 'unavailable';
+                }
 
-            return 'taken';
-        });
+                $availableOrder->driver()->associate($driver);
+                $availableOrder->driver_vehicle_name = $driver->vehicle_name;
+                $availableOrder->driver_license_plate = $driver->license_plate;
+                $availableOrder->status = 'taken';
+                $availableOrder->taken_at = now();
+                $availableOrder->save();
+
+                return 'taken';
+            });
+        } catch (UniqueConstraintViolationException) {
+            return 'active';
+        }
 
         if ($takeResult === 'active') {
             return to_route('driver.orders.index')

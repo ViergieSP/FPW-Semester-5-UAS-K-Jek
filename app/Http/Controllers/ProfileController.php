@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -57,6 +58,20 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        $hasActiveOrder = Order::query()
+            ->where(function ($query) use ($user): void {
+                $query->where('customer_id', $user->id)
+                    ->orWhere('driver_id', $user->id);
+            })
+            ->whereIn('status', ['open', 'taken', 'on_the_way'])
+            ->exists();
+
+        if ($hasActiveOrder) {
+            return redirect('/profile')->withErrors([
+                'userDeletion' => 'Tidak dapat menghapus akun karena Anda masih memiliki pesanan aktif (dibuka, diambil, atau dalam perjalanan). Selesaikan atau batalkan pesanan tersebut terlebih dahulu.',
+            ])->withInput();
+        }
 
         Auth::logout();
 

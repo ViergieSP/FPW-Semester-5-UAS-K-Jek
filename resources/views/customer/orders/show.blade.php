@@ -246,10 +246,16 @@
                             </div>
                         @else
                             <div>
-                                <a href="{{ route('customer.orders.review.create', $order) }}"
-                                    class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
-                                    Beri Rating &amp; Ulasan Driver
-                                </a>
+                                @if ($order->driver_id === null)
+                                    <p class="text-sm text-gray-500">
+                                        Tidak dapat memberikan ulasan karena akun driver pada pesanan ini telah dihapus.
+                                    </p>
+                                @else
+                                    <a href="{{ route('customer.orders.review.create', $order) }}"
+                                        class="inline-flex items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+                                        Beri Rating &amp; Ulasan Driver
+                                    </a>
+                                @endif
                             </div>
                         @endif
                     </section>

@@ -55,6 +55,7 @@ class OrderPolicy
         return $user->isCustomer()
             && $user->isVerified()
             && $order->customer_id === $user->id
+            && $order->driver_id !== null
             && $order->status === 'completed'
             && ! $order->review;
     }

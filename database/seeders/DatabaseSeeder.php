@@ -133,16 +133,33 @@ class DatabaseSeeder extends Seeder
         ];
 
         $baseDate = Carbon::parse('2026-11-20');
+        $activeDriverIds = [];
 
         for ($i = 1; $i <= 36; $i++) {
             $customer = $customers->random();
-            $driver = $drivers->random();
             $status = $statuses[array_rand($statuses)];
             $route = $routes[array_rand($routes)];
             [$pickup, $destination, $distance, $baseFare] = $route;
 
             $createdAt = $baseDate->copy()->addDays(rand(0, 10))->addHours(rand(8, 20))->addMinutes(rand(0, 59));
             $orderCode = 'KJ-'.Str::upper(Str::random(6));
+
+            $isActiveStatus = in_array($status, ['taken', 'on_the_way'], true);
+
+            // Pastikan satu driver hanya memiliki satu order aktif (taken/on_the_way)
+            // untuk tidak melanggar partial unique index orders_driver_id_active_unique.
+            if ($isActiveStatus) {
+                $availableDrivers = $drivers->whereNotIn('id', $activeDriverIds);
+                if ($availableDrivers->isEmpty()) {
+                    $status = 'completed';
+                    $isActiveStatus = false;
+                } else {
+                    $driver = $availableDrivers->random();
+                    $activeDriverIds[] = $driver->id;
+                }
+            } else {
+                $driver = $drivers->random();
+            }
 
             $orderData = [
                 'order_code' => $orderCode,
@@ -165,7 +182,7 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => $createdAt->copy()->addMinutes(rand(30, 180)),
             ];
 
-            if ($status === 'taken' || $status === 'on_the_way' || $status === 'completed') {
+            if ($isActiveStatus || $status === 'completed') {
                 $orderData['taken_at'] = $createdAt->copy()->addMinutes(rand(5, 60));
             }
 
